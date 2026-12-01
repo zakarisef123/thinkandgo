@@ -904,3 +904,11 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .hero__city-c { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 42px); line-height: 1; letter-spacing: -.01em; }
 .hero__city-p { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-light); }
 @media (max-width: 720px) { .hero__city { align-items: flex-start; } .hero__city > span { justify-items: start; } .hero__city-c { font-size: 26px; } .hero--video .hero__inner { padding-bottom: 110px; } }
+.mail-toast {
+  position: fixed; z-index: 320; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(460px, calc(100vw - 32px)); padding: 16px 20px;
+  background: var(--ink); color: var(--white); font-size: 14.5px; line-height: 1.5;
+  border-top: 2px solid var(--accent); box-shadow: 0 20px 50px -20px rgba(15, 17, 20, .5);
+  animation: popIn .3s var(--ease) both; transition: opacity .4s;
+}
+.mail-toast.is-out { opacity: 0; }

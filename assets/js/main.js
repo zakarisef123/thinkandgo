@@ -12,15 +12,18 @@
     fr: { menuOpen: 'Ouvrir le menu', menuClose: 'Fermer le menu', play: 'Lire la vidéo', pause: 'Mettre la vidéo en pause',
           subjAcq: 'Projet d’acquisition', subjCes: 'Projet de cession', subjTail: ' · échange confidentiel',
           appMail: 'Application e-mail (Mail, Outlook…)', openWith: 'Ouvrir le message avec', chooseMail: 'Choisir votre messagerie',
-          lastUsed: 'Dernier utilisé', copyAddr: 'Copier l’adresse', copied: 'Adresse copiée', remember: 'Se souvenir de mon choix', addr: 'Adresse' },
+          lastUsed: 'Dernier utilisé', copyAddr: 'Copier l’adresse', copied: 'Adresse copiée', remember: 'Se souvenir de mon choix', addr: 'Adresse',
+          icloud: 'iCloud Mail a été ouvert dans un nouvel onglet. L’adresse de Servais Micolot est copiée : collez-la dans un nouveau message.' },
     en: { menuOpen: 'Open menu', menuClose: 'Close menu', play: 'Play the video', pause: 'Pause the video',
           subjAcq: 'Acquisition project', subjCes: 'Divestment project', subjTail: ' · confidential discussion',
           appMail: 'E-mail app (Mail, Outlook…)', openWith: 'Open the message with', chooseMail: 'Choose your e-mail service',
-          lastUsed: 'Last used', copyAddr: 'Copy the address', copied: 'Address copied', remember: 'Remember my choice', addr: 'Address' },
+          lastUsed: 'Last used', copyAddr: 'Copy the address', copied: 'Address copied', remember: 'Remember my choice', addr: 'Address',
+          icloud: 'iCloud Mail has opened in a new tab. Servais Micolot’s address has been copied: paste it into a new message.' },
     de: { menuOpen: 'Menü öffnen', menuClose: 'Menü schliessen', play: 'Video abspielen', pause: 'Video pausieren',
           subjAcq: 'Akquisitionsprojekt', subjCes: 'Verkaufsprojekt', subjTail: ' · vertrauliches Gespräch',
           appMail: 'E-Mail-Programm (Mail, Outlook…)', openWith: 'Nachricht öffnen mit', chooseMail: 'E-Mail-Dienst wählen',
-          lastUsed: 'Zuletzt verwendet', copyAddr: 'Adresse kopieren', copied: 'Adresse kopiert', remember: 'Meine Wahl speichern', addr: 'Adresse' }
+          lastUsed: 'Zuletzt verwendet', copyAddr: 'Adresse kopieren', copied: 'Adresse kopiert', remember: 'Meine Wahl speichern', addr: 'Adresse',
+          icloud: 'iCloud Mail wurde in einem neuen Tab geöffnet. Die Adresse von Servais Micolot ist kopiert: Fügen Sie sie in eine neue Nachricht ein.' }
   };
   var L = I18N[LANG] || I18N.fr;
 
@@ -460,6 +463,7 @@
     { id: 'gmail', label: 'Gmail', url: function (m) { return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + m.to + '&su=' + m.subject + '&body=' + m.body; } },
     { id: 'outlook', label: 'Outlook (Microsoft 365)', url: function (m) { return 'https://outlook.office.com/mail/deeplink/compose?to=' + m.to + '&subject=' + m.subject + '&body=' + m.body; } },
     { id: 'outlookcom', label: 'Outlook.com / Hotmail', url: function (m) { return 'https://outlook.live.com/mail/0/deeplink/compose?to=' + m.to + '&subject=' + m.subject + '&body=' + m.body; } },
+    { id: 'icloud', label: 'iCloud Mail', url: null },
     { id: 'yahoo', label: 'Yahoo Mail', url: function (m) { return 'https://compose.mail.yahoo.com/?to=' + m.to + '&subject=' + m.subject + '&body=' + m.body; } },
     { id: 'app', label: L.appMail, url: null }
   ];
@@ -471,7 +475,25 @@
   }
   function storedProvider() { try { return localStorage.getItem('tg-mail-provider'); } catch (e) { return null; } }
   function storeProvider(id) { try { localStorage.setItem('tg-mail-provider', id); } catch (e) {} }
+  var isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Mac OS X|iPhone|iPad/.test(navigator.userAgent);
+  function toast(text) {
+    var t = doc.createElement('div');
+    t.className = 'mail-toast';
+    t.setAttribute('role', 'status');
+    t.textContent = text;
+    doc.body.appendChild(t);
+    setTimeout(function () { t.classList.add('is-out'); setTimeout(function () { t.remove(); }, 400); }, 7000);
+  }
   function openWith(id, href) {
+    if (id === 'icloud') {
+      // iCloud Mail has no web "compose" link: Apple devices use the Mail app (iCloud account), others get icloud.com + copied address
+      if (isApple) { window.location.href = href; return; }
+      var addr = decodeURIComponent(parseMailto(href).to);
+      var done = function () { toast(L.icloud); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(done, done); else done();
+      window.open('https://www.icloud.com/mail/', '_blank', 'noopener');
+      return;
+    }
     var p = MAIL_PROVIDERS.filter(function (x) { return x.id === id; })[0];
     if (!p || !p.url) { window.location.href = href; return; }
     window.open(p.url(parseMailto(href)), '_blank', 'noopener');
