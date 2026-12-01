@@ -425,7 +425,12 @@
         if (name !== currentCity) {
           currentCity = name;
           cityBox.classList.add('is-changing');
-          setTimeout(function () { cityText.textContent = name; cityBox.classList.remove('is-changing'); }, 300);
+          setTimeout(function () {
+            var parts = name.split(' · ');
+            var c = cityText.querySelector('.hero__city-c'), p = cityText.querySelector('.hero__city-p');
+            if (c && p) { c.textContent = parts[0]; p.textContent = parts[1] || ''; } else { cityText.textContent = name; }
+            cityBox.classList.remove('is-changing');
+          }, 350);
         }
       });
     }
