@@ -913,4 +913,4 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 }
 .mail-toast.is-out { opacity: 0; }
 .promise .promise__in { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; }
-.promise .promise__in svg { width: 15px; height: 15px; color: #0a66c2; }
+.promise .promise__in svg { width: 15px; height: 15px; color: var(--accent); }
