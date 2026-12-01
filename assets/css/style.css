@@ -896,3 +896,11 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .duo__col { display: grid; gap: 12px; align-content: start; padding: 28px 40px 28px 0; }
 .duo__col h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; }
 .duo__col p:not(.label) { color: var(--muted); max-width: 52ch; }
+
+/* Nom de la ville sur la vidéo : ville en grand (serif), pays en petites majuscules */
+.hero__city { flex-direction: column; align-items: flex-end; gap: 10px; text-transform: none; letter-spacing: 0; color: var(--white); text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
+.hero__city::before { width: 48px; height: 2px; background: var(--accent); }
+.hero__city > span { display: grid; justify-items: end; gap: 6px; }
+.hero__city-c { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 42px); line-height: 1; letter-spacing: -.01em; }
+.hero__city-p { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-light); }
+@media (max-width: 720px) { .hero__city { align-items: flex-start; } .hero__city > span { justify-items: start; } .hero__city-c { font-size: 26px; } .hero--video .hero__inner { padding-bottom: 110px; } }
