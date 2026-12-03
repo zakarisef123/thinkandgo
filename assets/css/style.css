@@ -916,3 +916,22 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .promise .promise__in svg { width: 15px; height: 15px; color: var(--accent); }
 .footer__credit { color: #7d8087; }
 .footer__credit a { color: #c9cbcf; }
+/* Revue M&A (accueil) : étiquette orange + titre noir plus petit */
+.pubs__intro { gap: 12px; }
+.pubs__title { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.15; color: var(--fg); }
+/* Revue M&A (accueil) : 3 articles côte à côte sur grand écran */
+@media (min-width: 1080px) {
+  .pubs__nav { display: none; }
+  .pubs__viewport { overflow: visible; }
+  .pubs__track { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); grid-auto-columns: auto; width: auto; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+  .pub__body { padding-inline: 0; }
+}
+/* Profil : photo de Servais Micolot + LinkedIn */
+@media (min-width: 900px) { .profile--photo { grid-template-columns: 300px 1fr 1fr; gap: 56px; } }
+.profile__photo { margin: 0; display: grid; gap: 16px; align-content: start; }
+.profile__photo picture { aspect-ratio: 4 / 5; overflow: hidden; background: var(--ink); }
+.profile__photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 899px) { .profile__photo { max-width: 340px; } }
+.profile__in { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--accent); }
+.profile__in svg { width: 18px; height: 18px; color: var(--accent); }
+.profile__in:hover { color: var(--accent-deep); }
