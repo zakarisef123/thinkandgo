@@ -935,3 +935,8 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .profile__in { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--accent); }
 .profile__in svg { width: 18px; height: 18px; color: var(--accent); }
 .profile__in:hover { color: var(--accent-deep); }
+/* Accueil : étapes de l'acquisition (titre + description) */
+.tile__steps li.tile__step { align-items: baseline; padding: 14px 0; }
+.tile__step-t { display: grid; gap: 4px; }
+.tile__step-t strong { font-weight: 600; color: var(--fg); }
+.tile__step-t small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
