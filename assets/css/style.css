@@ -940,3 +940,12 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .tile__step-t { display: grid; gap: 4px; }
 .tile__step-t strong { font-weight: 600; color: var(--fg); }
 .tile__step-t small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+/* Revue M&A : présentation de la revue */
+.revue-intro { display: grid; gap: 18px; max-width: 72ch; font-size: 18px; line-height: 1.75; color: var(--muted); }
+.revue-intro p:first-child { font-family: var(--serif); font-size: clamp(21px, 1.8vw, 25px); line-height: 1.45; color: var(--fg); }
+.revue-intro { margin-bottom: clamp(40px, 6vw, 72px); }
+/* Newsletter LinkedIn */
+.newsletter-btn svg { width: 16px; height: 16px; }
+.pubs__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.revue-intro__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 10px; }
+.revue-intro__cta span { font-family: var(--sans); font-size: 14px; color: var(--muted); }
