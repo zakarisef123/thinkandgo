@@ -916,3 +916,6 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .promise .promise__in svg { width: 15px; height: 15px; color: var(--accent); }
 .footer__credit { color: #7d8087; }
 .footer__credit a { color: #c9cbcf; }
+/* Revue M&A (accueil) : étiquette orange + titre noir plus petit */
+.pubs__intro { gap: 12px; }
+.pubs__title { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.15; color: var(--fg); }
