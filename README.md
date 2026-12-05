@@ -58,7 +58,7 @@ Montage de 11 plans aériens issus de **Pexels** (licence gratuite, usage commer
 | Bâle | https://www.pexels.com/video/3881511/ |
 | Francfort | https://www.pexels.com/video/27946285/ |
 | Genève | https://www.pexels.com/video/7797955/ |
-| Paris | https://www.pexels.com/video/32495414/ (vidéo verticale recadrée) |
+| Paris | https://www.pexels.com/video/35317709/ |
 | Berne | https://www.pexels.com/video/3655304/ |
 | Vienne | https://www.pexels.com/video/20611110/ |
 | New York | https://www.pexels.com/video/5796436/ |
