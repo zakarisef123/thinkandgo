@@ -1,0 +1,3 @@
+/* Éditeur : les éléments animés au défilement restent visibles, la vidéo et les blocs HTML gardent leur place. */
+.reveal { opacity: 1 !important; transform: none !important; }
+.wp-block-html { margin: 0; }

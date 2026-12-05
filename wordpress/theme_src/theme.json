@@ -1,0 +1,12 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": false,
+		"useRootPaddingAwareAlignments": false,
+		"spacing": { "blockGap": false, "margin": false, "padding": false },
+		"color": { "defaultPalette": false, "defaultGradients": false, "defaultDuotone": false, "custom": false, "customGradient": false },
+		"typography": { "defaultFontSizes": false, "customFontSize": false, "dropCap": false },
+		"layout": { "contentSize": "1240px", "wideSize": "1400px" }
+	}
+}
