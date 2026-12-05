@@ -2,6 +2,10 @@
 
 Le site est livré sous forme d’un **thème WordPress** (`thinkgo.zip`). À l’activation, le thème crée automatiquement les 21 pages (7 pages × FR/EN/DE) avec le contenu actuel, et règle l’accueil. Le rendu est identique au site statique (vérifié page par page, ordinateur et mobile).
 
+## Mise à jour du thème
+
+Apparence → Thèmes → Ajouter → Téléverser → choisir le nouveau `thinkgo.zip` → **Remplacer l’actuel par la version téléversée**. Ouvrir ensuite n’importe quelle page de l’admin : la mise à jour du contenu se fait seule (un encadré « Continuer » s’affiche si elle n’est pas terminée).
+
 ## Installation (5 minutes)
 
 1. WordPress → **Apparence → Thèmes → Ajouter → Téléverser un thème** → choisir `thinkgo.zip` → **Installer**.
@@ -27,7 +31,20 @@ Ne pas changer les **slugs** de ces pages ni leur parent : le menu, le sélecteu
 
 Chaque langue a ses propres pages : une modification en français doit être reportée dans les pages EN et DE si nécessaire.
 
-Ajouter une Revue M&A : dans la page « Revue M&A », dupliquer un bloc de numéro existant (⋮ → Dupliquer) et remplacer son contenu.
+## Ajouter un numéro de la Revue M&A
+
+Chaque numéro est un **article** WordPress :
+
+1. **Articles → Ajouter un article**.
+2. **Titre** : `Revue M&A thinkGo N°6` (le numéro après « N° » sert d’ancre et s’affiche dans les cartes ; en anglais `thinkGo M&A Review No. 6`, en allemand `thinkGo M&A-Revue Nr. 6`).
+3. **Contenu** : un titre de niveau 3 par pays (« Suisse », « Italie »…), puis une liste à puces ; le nom du deal en **gras**.
+4. Panneau de droite → **Catégories** : cocher **Revue M&A (FR)** (ou EN / DE pour les autres langues). Sans cette catégorie, l’article n’apparaît pas.
+5. **Extrait** (panneau de droite) : la phrase de résumé affichée sous le titre (« Suisse, Italie… À la une : … »).
+6. **Image mise en avant** (facultatif) : sinon une des images de la revue est utilisée automatiquement.
+7. **Date** : la date de publication est celle affichée (« 9 décembre 2026 »).
+8. **Publier**, puis **WP Rocket → Vider le cache**.
+
+Le numéro apparaît en haut de la page Revue M&A et dans les 3 cartes de l’accueil (les 3 plus récents).
 
 ## Ce qui se modifie dans les fichiers du thème
 

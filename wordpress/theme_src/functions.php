@@ -10,9 +10,11 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.0.0');
+define('TG_VERSION', '1.1.0');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
+
+require_once __DIR__ . '/inc/revue.php';
 
 /* ------------------------------------------------------------------ contexte (langue, page) */
 function tg_ctx() {
@@ -131,37 +133,42 @@ function tg_find_page($path) {
 	return $p ? $p : null;
 }
 
-function tg_install_pages($force = false) {
+function tg_install_pages($force = false, $deadline = 0) {
+	if (!$deadline) $deadline = time() + 20;
+	if (function_exists('set_time_limit')) @set_time_limit(120);
 	$dir = get_template_directory() . '/content/';
 	$meta = json_decode(file_get_contents($dir . 'pages.json'), true);
 	$ids = array();
-	// 1) pages racines des langues (accueil FR = « accueil », EN = « en », DE = « de »)
 	$order = array();
 	foreach (array('fr', 'en', 'de') as $lang) {
 		$order[] = array($lang, 'index');
 		foreach (TG_PAGES as $p) if ($p !== 'index') $order[] = array($lang, $p);
 	}
 	$menu = 0;
+	$home = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
 	foreach ($order as $item) {
 		list($lang, $page) = $item;
+		$menu++;
 		$slug = $page === 'index' ? ($lang === 'fr' ? 'accueil' : $lang) : $page;
-		$parent = ($page === 'index' || $lang === 'fr') ? 0 : $ids["$lang/index"];
-		$path = $parent ? get_page_uri($parent) . '/' . $slug : $slug;
+		$parent = ($page === 'index' || $lang === 'fr') ? 0 : (isset($ids["$lang/index"]) ? $ids["$lang/index"] : 0);
+		if ($page !== 'index' && $lang !== 'fr' && !$parent) return false;
 		$content = file_get_contents($dir . "$lang/$page.html");
-		$home = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
 		$content = str_replace('/wp-content/themes/thinkgo/', wp_make_link_relative(get_template_directory_uri()) . '/', $content);
 		if ($home !== '') $content = preg_replace('#\bhref="/(?!/|wp-content/)#', 'href="' . $home . '/', $content);
-		$existing = tg_find_page($path);
-		if ($existing && get_post_meta($existing->ID, '_tg_page', true)) {
-			$ids["$lang/$page"] = $existing->ID;
-			if (!$force) continue;
-			wp_update_post(wp_slash(array('ID' => $existing->ID, 'post_content' => $content)));
+		// déjà créée ?
+		$mine = get_posts(array('post_type' => 'page', 'post_status' => 'any', 'meta_key' => '_tg_page', 'meta_value' => "$lang/$page", 'posts_per_page' => 1));
+		if ($mine) {
+			$p = $mine[0];
+			$ids["$lang/$page"] = $p->ID;
+			$upgrade = in_array($page, array('index', 'revue'), true) && strpos($p->post_content, '[tg_revue_') === false;
+			if ($force || $upgrade) {
+				if (time() > $deadline) return false;
+				wp_update_post(wp_slash(array('ID' => $p->ID, 'post_content' => $content)));
+			}
+			tg_claim_slug($p->ID, $slug, $parent);
 			continue;
 		}
-		if ($existing) {
-			// Une ancienne page occupe déjà cette adresse : on la garde en brouillon, renommée.
-			wp_update_post(array('ID' => $existing->ID, 'post_name' => $existing->post_name . '-ancien', 'post_status' => 'draft'));
-		}
+		if (time() > $deadline) return false;
 		$id = wp_insert_post(wp_slash(array(
 			'post_type' => 'page',
 			'post_status' => 'publish',
@@ -169,43 +176,67 @@ function tg_install_pages($force = false) {
 			'post_name' => $slug,
 			'post_parent' => $parent,
 			'post_content' => $content,
-			'menu_order' => $menu++,
+			'menu_order' => $menu,
 			'comment_status' => 'closed',
 			'ping_status' => 'closed',
 		)));
-		if (!is_wp_error($id)) {
-			update_post_meta($id, '_tg_page', "$lang/$page");
-			// Titre et description pour Yoast SEO / Rank Math (modifiables ensuite dans leur encadré).
-			update_post_meta($id, '_yoast_wpseo_title', $meta["$lang/$page"]['seo_title']);
-			update_post_meta($id, '_yoast_wpseo_metadesc', $meta["$lang/$page"]['desc']);
-			update_post_meta($id, 'rank_math_title', $meta["$lang/$page"]['seo_title']);
-			update_post_meta($id, 'rank_math_description', $meta["$lang/$page"]['desc']);
-			$ids["$lang/$page"] = $id;
-		}
+		if (is_wp_error($id) || !$id) return false;
+		update_post_meta($id, '_tg_page', "$lang/$page");
+		// Titre et description pour Yoast SEO / Rank Math (modifiables ensuite dans leur encadré).
+		update_post_meta($id, '_yoast_wpseo_title', $meta["$lang/$page"]['seo_title']);
+		update_post_meta($id, '_yoast_wpseo_metadesc', $meta["$lang/$page"]['desc']);
+		update_post_meta($id, 'rank_math_title', $meta["$lang/$page"]['seo_title']);
+		update_post_meta($id, 'rank_math_description', $meta["$lang/$page"]['desc']);
+		tg_claim_slug($id, $slug, $parent);
+		$ids["$lang/$page"] = $id;
 	}
 	if (!empty($ids['fr/index'])) {
 		update_option('show_on_front', 'page');
 		update_option('page_on_front', $ids['fr/index']);
 	}
 	if (!get_option('permalink_structure')) update_option('permalink_structure', '/%postname%/');
-	flush_rewrite_rules();
-	update_option('tg_installed', TG_VERSION);
+	return true;
 }
 
-add_action('after_switch_theme', function () {
-	if (current_user_can('unfiltered_html')) tg_install_pages();
+/* Donne à la page thinkGo son adresse ; une ancienne page qui l'occupait passe en brouillon (« …-ancien »). */
+function tg_claim_slug($id, $slug, $parent) {
+	$p = get_post($id);
+	if ($p->post_name === $slug) return;
+	global $wpdb;
+	$others = $wpdb->get_col($wpdb->prepare("SELECT ID FROM $wpdb->posts WHERE post_type = 'page' AND post_name = %s AND post_parent = %d AND ID != %d", $slug, $parent, $id));
+	foreach ($others as $o) {
+		wp_update_post(array('ID' => (int) $o, 'post_name' => wp_unique_post_slug($slug . '-ancien', (int) $o, 'draft', 'page', $parent), 'post_status' => 'draft'));
+	}
+	wp_update_post(array('ID' => $id, 'post_name' => $slug));
+}
+
+/* Installation / mise à jour du contenu, en plusieurs passes si l'hébergement est lent. */
+function tg_run_install($force = false) {
+	if (!current_user_can('unfiltered_html')) return false;
+	$deadline = time() + 20;
+	if (!tg_install_pages($force, $deadline)) return false;
+	if (!tg_revue_install($deadline)) return false;
+	flush_rewrite_rules();
+	update_option('tg_installed', TG_VERSION);
+	return true;
+}
+
+add_action('after_switch_theme', function () { tg_run_install(); });
+add_action('admin_init', function () {
+	if (wp_doing_ajax() || get_option('tg_installed') === TG_VERSION) return;
+	tg_run_install();
 });
 
 add_action('admin_notices', function () {
 	if (!current_user_can('manage_options')) return;
-	if (get_option('tg_installed')) return;
-	echo '<div class="notice notice-warning"><p><strong>thinkGo :</strong> les pages du site n’ont pas encore été créées. '
-		. '<a class="button button-primary" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=tg_install'), 'tg_install')) . '">Créer les pages</a></p></div>';
+	if (get_option('tg_installed') === TG_VERSION) return;
+	echo '<div class="notice notice-warning"><p><strong>thinkGo :</strong> la mise en place du contenu n’est pas terminée. '
+		. '<a class="button button-primary" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=tg_install'), 'tg_install')) . '">Continuer</a></p></div>';
 });
 add_action('admin_post_tg_install', function () {
 	if (!current_user_can('unfiltered_html')) wp_die('Droits administrateur requis.');
 	check_admin_referer('tg_install');
-	tg_install_pages();
+	tg_run_install();
 	wp_safe_redirect(admin_url('edit.php?post_type=page'));
 	exit;
 });

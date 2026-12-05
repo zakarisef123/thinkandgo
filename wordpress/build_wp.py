@@ -110,6 +110,9 @@ def attrs_ok(n, allowed):
 def convert(doc, n, out):
     """Append blocks for node n to out (list of (kind, text)). kind 'html' blocks are merged later."""
     t = n.tag
+    if t == 'tg-sc':
+        out.append(('h', '[' + n.attrs['data-sc'] + ']'))
+        return
     base_ok = {'class', 'id', 'data-delay'}
     if t in ('p',) and attrs_ok(n, base_ok) and inline_only(doc, n):
         c = cls_of(n)
@@ -218,6 +221,27 @@ def rewrite_links(s, lang):
     return s
 
 
+def extract_articles(content):
+    arts = []
+    for m in re.finditer(r'<article class="article" id="revue-(\d+)">(.*?)</article>', content, re.S):
+        num, a = int(m.group(1)), m.group(2)
+        read = int(re.search(r'<p class="label">[^<]*?(\d+)\s*Min', a, re.I).group(1))
+        iso = re.search(r'<time datetime="([^"]+)"', a).group(1)
+        title = re.search(r'<h2 class="h2">(.*?)</h2>', a, re.S).group(1)
+        aside = re.search(r'<div class="article__aside reveal">(.*?)</div>\s*<div class="prose', a, re.S).group(1)
+        teaser = re.findall(r'<p>(.*?)</p>', aside, re.S)[-1]
+        img = re.search(r'assets/img/([\w-]+?)-600\.jpg', a).group(1)
+        prose = re.search(r'<div class="prose reveal" data-delay="1">(.*?)<p class="back">', a, re.S).group(1)
+        tree = build_tree(prose)
+        blocks = []
+        for c in tree.children:
+            if isinstance(c, Node):
+                convert(prose, c, blocks)
+        arts.append({'num': num, 'read': read, 'iso': iso, 'title': H.unescape(title), 'teaser': teaser.strip(),
+                     'img': img, 'content': '\n\n'.join(merge(blocks))})
+    return arts
+
+
 # ---------------------------------------------------------------- main
 def main():
     tdir = os.path.join(OUT, THEME)
@@ -231,6 +255,7 @@ def main():
     c = re.sub(r'\.js \.reveal\[data-delay="(\d)"\]', lambda m: f'.js .reveal[data-delay="{m.group(1)}"], .js .reveal.tg-d{m.group(1)}', c)
     open(css, 'w', encoding='utf-8').write(c)
     pages = []
+    revue = {}
     stats = {'b': 0, 'h': 0}
     for lang in LANGS:
         for page in PAGES:
@@ -251,6 +276,14 @@ def main():
             open(os.path.join(pdir, f'{page}-header.html'), 'w').write(rewrite_links(pre, lang).strip() + '\n')
             open(os.path.join(pdir, f'{page}-footer.html'), 'w').write(rewrite_links(post, lang).strip() + '\n')
             content = rewrite_links(main_inner, lang)
+            if page == 'revue':
+                revue[lang] = extract_articles(content)
+                a, b = content.index('<article class="article"'), content.rindex('</article>') + len('</article>')
+                content = content[:a] + '<tg-sc data-sc="tg_revue_articles"></tg-sc>' + content[b:]
+            if page == 'index':
+                a = content.index('<ul class="pubs__track">') + len('<ul class="pubs__track">')
+                b = content.index('</ul>', a)
+                content = content[:a] + '\n          [tg_revue_cards]\n        ' + content[b:]
             tree = build_tree(content)
             blocks = []
             for c in tree.children:
@@ -273,6 +306,7 @@ def main():
             desc = re.search(r'<meta name="description" content="([^"]*)"', doc)
             pages.append({'lang': lang, 'page': page, 'title': short, 'body': body_tag,
                           'seo_title': H.unescape(title), 'desc': H.unescape(desc.group(1)) if desc else ''})
+    json.dump(revue, open(os.path.join(tdir, 'content', 'revue.json'), 'w'), ensure_ascii=False, indent=1)
     json.dump({f"{p['lang']}/{p['page']}": {'title': p['title'], 'seo_title': p['seo_title'], 'desc': p['desc']} for p in pages}, open(os.path.join(tdir, 'content', 'pages.json'), 'w'), ensure_ascii=False, indent=1)
     print('blocks', stats)
 
