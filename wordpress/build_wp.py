@@ -246,6 +246,7 @@ def main():
             title = re.search(r'<title>(.*?)</title>', doc).group(1)
             pdir = os.path.join(tdir, 'partials', lang)
             os.makedirs(pdir, exist_ok=True)
+            head = re.sub(r'(https://thinkgo\.ch/(?:(?:en|de)/)?)([\w-]+)\.html', r'\1\2/', head)
             open(os.path.join(pdir, f'{page}-head.html'), 'w').write(rewrite_links(head, lang).strip() + '\n')
             open(os.path.join(pdir, f'{page}-header.html'), 'w').write(rewrite_links(pre, lang).strip() + '\n')
             open(os.path.join(pdir, f'{page}-footer.html'), 'w').write(rewrite_links(post, lang).strip() + '\n')
@@ -269,8 +270,10 @@ def main():
                 short = H.unescape(re.search(r'href="[^"]*confidentialite\.html">([^<]+)</a>', doc).group(1))
             else:
                 short = H.unescape(re.search(r'class="nav__link[^"]*" href="[^"]*' + page + r'\.html"[^>]*>([^<]+)</a>', doc).group(1))
-            pages.append({'lang': lang, 'page': page, 'title': short, 'body': body_tag})
-    json.dump({f"{p['lang']}/{p['page']}": p['title'] for p in pages}, open(os.path.join(tdir, 'content', 'pages.json'), 'w'), ensure_ascii=False, indent=1)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', doc)
+            pages.append({'lang': lang, 'page': page, 'title': short, 'body': body_tag,
+                          'seo_title': H.unescape(title), 'desc': H.unescape(desc.group(1)) if desc else ''})
+    json.dump({f"{p['lang']}/{p['page']}": {'title': p['title'], 'seo_title': p['seo_title'], 'desc': p['desc']} for p in pages}, open(os.path.join(tdir, 'content', 'pages.json'), 'w'), ensure_ascii=False, indent=1)
     print('blocks', stats)
 
 

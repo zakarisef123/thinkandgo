@@ -60,7 +60,16 @@ function tg_partial($part) {
 	$dir = get_template_directory() . '/partials/' . $c['lang'] . '/';
 	$file = $dir . ($c['known'] ? $c['slug'] : 'index') . "-$part.html";
 	if (!file_exists($file)) return '';
-	return tg_fix_urls(file_get_contents($file));
+	$html = file_get_contents($file);
+	if ($part === 'head' && tg_seo_plugin()) {
+		// Yoast SEO / Rank Math gèrent le titre, la description, le canonical et les balises de partage.
+		$html = preg_replace(array('#\s*<title>.*?</title>#s', '#\s*<meta name="description"[^>]*>#', '#\s*<link rel="canonical"[^>]*>#', '#\s*<meta (?:property="og:|name="twitter:)[^>]*>#'), '', $html);
+	}
+	return tg_fix_urls($html);
+}
+
+function tg_seo_plugin() {
+	return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION');
 }
 
 /* ------------------------------------------------------------------ head, scripts, styles */
@@ -103,7 +112,12 @@ remove_action('wp_head', 'wp_shortlink_wp_head');
 remove_action('wp_head', 'print_emoji_detection_script', 7);
 remove_action('wp_print_styles', 'print_emoji_styles');
 remove_action('wp_head', 'wp_oembed_add_discovery_links');
-remove_action('wp_head', '_wp_render_title_tag', 1);
+add_action('after_setup_theme', function () {
+	if (tg_seo_plugin()) add_theme_support('title-tag');
+}, 20);
+add_action('wp', function () {
+	if (!tg_seo_plugin() && tg_ctx()['known']) remove_action('wp_head', '_wp_render_title_tag', 1);
+});
 
 /* Contenu : on garde le HTML tel quel (pas de typographie automatique ni d'attributs ajoutés). */
 remove_filter('the_content', 'wptexturize');
@@ -119,7 +133,7 @@ function tg_find_page($path) {
 
 function tg_install_pages($force = false) {
 	$dir = get_template_directory() . '/content/';
-	$titles = json_decode(file_get_contents($dir . 'pages.json'), true);
+	$meta = json_decode(file_get_contents($dir . 'pages.json'), true);
 	$ids = array();
 	// 1) pages racines des langues (accueil FR = « accueil », EN = « en », DE = « de »)
 	$order = array();
@@ -151,7 +165,7 @@ function tg_install_pages($force = false) {
 		$id = wp_insert_post(wp_slash(array(
 			'post_type' => 'page',
 			'post_status' => 'publish',
-			'post_title' => $titles["$lang/$page"],
+			'post_title' => $meta["$lang/$page"]['title'],
 			'post_name' => $slug,
 			'post_parent' => $parent,
 			'post_content' => $content,
@@ -161,6 +175,11 @@ function tg_install_pages($force = false) {
 		)));
 		if (!is_wp_error($id)) {
 			update_post_meta($id, '_tg_page', "$lang/$page");
+			// Titre et description pour Yoast SEO / Rank Math (modifiables ensuite dans leur encadré).
+			update_post_meta($id, '_yoast_wpseo_title', $meta["$lang/$page"]['seo_title']);
+			update_post_meta($id, '_yoast_wpseo_metadesc', $meta["$lang/$page"]['desc']);
+			update_post_meta($id, 'rank_math_title', $meta["$lang/$page"]['seo_title']);
+			update_post_meta($id, 'rank_math_description', $meta["$lang/$page"]['desc']);
 			$ids["$lang/$page"] = $id;
 		}
 	}
