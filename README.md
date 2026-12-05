@@ -48,12 +48,14 @@ Si un outil de statistiques est ajouté plus tard, le bandeau devra demander un 
 
 ## Vidéo d’ouverture (accueil)
 
-Montage de 9 plans aériens issus de **Pexels** (licence gratuite, usage commercial autorisé, sans attribution obligatoire) :
+Montage de 11 plans aériens issus de **Pexels** (licence gratuite, usage commercial autorisé, sans attribution obligatoire) :
 
 | Ville | Vidéo Pexels |
 |---|---|
-| Milan | https://www.pexels.com/video/12982753/ |
+| Lausanne | https://www.pexels.com/video/3586170/ |
+| Milan | https://www.pexels.com/video/36739988/ |
 | Zurich | https://www.pexels.com/video/7830799/ |
+| Bâle | https://www.pexels.com/video/3881511/ |
 | Francfort | https://www.pexels.com/video/27946285/ |
 | Genève | https://www.pexels.com/video/7797955/ |
 | Paris | https://www.pexels.com/video/32495414/ (vidéo verticale recadrée) |
