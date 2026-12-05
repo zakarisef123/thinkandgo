@@ -663,6 +663,7 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
    Hero vidéo (accueil)
    ========================================================================== */
 .hero__media--video { background: var(--ink) url("../video/hero-poster.jpg") center / cover no-repeat; }
+@media (max-aspect-ratio: 4/5) { .hero__media--video { background-image: url("../video/hero-poster-portrait.jpg"); } }
 .hero__video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .js .hero__media--video .hero__video { animation: imgScale 1.8s var(--ease-io) .1s backwards; }
 

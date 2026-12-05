@@ -10,7 +10,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.1.3');
+define('TG_VERSION', '1.1.4');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
 
@@ -132,6 +132,13 @@ add_filter('the_content', 'tg_fix_urls', 99);
 add_filter('the_content', function ($html) {
 	return preg_replace('#(<source src="[^"]*hero-720\.webm" type="video/webm" media="\(max-width: 900px\)">)(<source src="[^"]*hero-720\.mp4" type="video/mp4" media="\(max-width: 900px\)">)#', '$2$1', $html);
 }, 100);
+
+/* Vidéo d'accueil : version verticale nette pour les téléphones et tablettes tenus droits. */
+add_filter('the_content', function ($html) {
+	if (strpos($html, 'hero-portrait.mp4') !== false || strpos($html, 'class="hero__video"') === false) return $html;
+	$u = get_template_directory_uri() . '/assets/video/hero-portrait.mp4';
+	return preg_replace('#(<video class="hero__video"[^>]*>)#', '$1<source src="' . esc_url($u) . '" type="video/mp4" media="(max-aspect-ratio: 4/5)">', $html, 1);
+}, 101);
 
 /* WP Rocket : le thème gère déjà le chargement différé des images (loading="lazy") ;
    on désactive le remplacement des images et le « lazy render » qui modifient l'affichage. */
