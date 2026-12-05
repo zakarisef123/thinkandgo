@@ -10,7 +10,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.1.2');
+define('TG_VERSION', '1.1.3');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
 
