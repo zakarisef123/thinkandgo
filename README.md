@@ -45,3 +45,21 @@ Toute modification de texte doit être reportée dans les trois versions.
 Le site n’utilise aucun cookie de suivi ni outil de statistiques, et ne charge aucune ressource externe (polices hébergées localement).
 Seules deux préférences techniques sont enregistrées dans le navigateur du visiteur : la messagerie choisie (`tg-mail-provider`) et la fermeture du bandeau d’information (`tg-cookie-notice`).
 Si un outil de statistiques est ajouté plus tard, le bandeau devra demander un consentement et la politique devra être mise à jour.
+
+## Vidéo d’ouverture (accueil)
+
+Montage de 9 plans aériens issus de **Pexels** (licence gratuite, usage commercial autorisé, sans attribution obligatoire) :
+
+| Ville | Vidéo Pexels |
+|---|---|
+| Milan | https://www.pexels.com/video/12982753/ |
+| Zurich | https://www.pexels.com/video/7830799/ |
+| Francfort | https://www.pexels.com/video/27946285/ |
+| Genève | https://www.pexels.com/video/7797955/ |
+| Paris | https://www.pexels.com/video/32495414/ (vidéo verticale recadrée) |
+| Berne | https://www.pexels.com/video/3655304/ |
+| Vienne | https://www.pexels.com/video/20611110/ |
+| New York | https://www.pexels.com/video/5796436/ |
+| Montréal | https://www.pexels.com/video/37298373/ |
+
+Fichiers : `assets/video/hero.mp4` / `hero.webm` (1080p) et `hero-720.mp4` / `hero-720.webm` (720p, chargés sur mobile).
