@@ -10,11 +10,12 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.1.1');
+define('TG_VERSION', '1.1.2');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
 
 require_once __DIR__ . '/inc/revue.php';
+require_once __DIR__ . '/inc/redirects.php';
 
 /* ------------------------------------------------------------------ contexte (langue, page) */
 function tg_ctx() {

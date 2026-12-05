@@ -440,7 +440,10 @@ body.menu-open .mobile-menu__list a { transform: none; opacity: 1; }
 .toc a:hover { color: var(--accent); }
 .article { display: grid; gap: 32px; padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 8px); }
 @media (min-width: 1000px) { .article { grid-template-columns: 1fr 2fr; gap: 64px; } }
+.article > * { min-width: 0; }
+.article__aside, .prose, .prose ul { grid-template-columns: minmax(0, 1fr); }
 .article__aside { display: grid; gap: 12px; align-content: start; }
+.article__aside .h2, .prose { overflow-wrap: break-word; hyphens: auto; }
 @media (min-width: 1000px) { .article__aside { position: sticky; top: calc(var(--header-h) + 32px); align-self: start; } }
 .article__aside .h2 { font-size: clamp(30px, 3.2vw, 44px); }
 .article__aside p { font-size: 14px; color: var(--muted); }
