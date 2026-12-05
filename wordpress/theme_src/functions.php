@@ -10,7 +10,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.1.0');
+define('TG_VERSION', '1.1.1');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
 
@@ -126,6 +126,18 @@ remove_filter('the_content', 'wptexturize');
 remove_filter('the_content', 'convert_smilies', 20);
 remove_filter('the_content', 'wp_filter_content_tags', 12);
 add_filter('the_content', 'tg_fix_urls', 99);
+
+/* Vidéo d'accueil : sur mobile, le MP4 passe en premier (lecture fiable sur iPhone). */
+add_filter('the_content', function ($html) {
+	return preg_replace('#(<source src="[^"]*hero-720\.webm" type="video/webm" media="\(max-width: 900px\)">)(<source src="[^"]*hero-720\.mp4" type="video/mp4" media="\(max-width: 900px\)">)#', '$2$1', $html);
+}, 100);
+
+/* WP Rocket : le thème gère déjà le chargement différé des images (loading="lazy") ;
+   on désactive le remplacement des images et le « lazy render » qui modifient l'affichage. */
+add_filter('do_rocket_lazyload', '__return_false');
+add_filter('do_rocket_lazyload_iframes', '__return_false');
+add_filter('rocket_lrc_optimization', '__return_false');
+add_filter('rocket_above_the_fold_optimization', '__return_false');
 
 /* ------------------------------------------------------------------ création des pages */
 function tg_find_page($path) {
