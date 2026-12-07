@@ -132,7 +132,7 @@
   burger.addEventListener('click', function () { setMenu(!body.classList.contains('menu-open')); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
-  window.addEventListener('resize', function () { if (window.innerWidth >= 1080) setMenu(false); });
+  window.addEventListener('resize', function () { if (body.classList.contains('menu-open') && getComputedStyle(burger).display === 'none') setMenu(false); });
 
   /* ---------- Reveal on scroll ---------- */
   var revealEls = doc.querySelectorAll('.reveal, [data-ring], .region, .discretion__statement');
