@@ -10,7 +10,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('TG_VERSION', '1.1.5');
+define('TG_VERSION', '1.1.6');
 define('TG_LANGS', array('fr' => 'fr-CH', 'en' => 'en', 'de' => 'de-CH'));
 define('TG_PAGES', array('index', 'acquisition', 'cession', 'revue', 'a-propos', 'contact', 'confidentialite'));
 
@@ -128,17 +128,21 @@ remove_filter('the_content', 'convert_smilies', 20);
 remove_filter('the_content', 'wp_filter_content_tags', 12);
 add_filter('the_content', 'tg_fix_urls', 99);
 
-/* Vidéo d'accueil : sur mobile, le MP4 passe en premier (lecture fiable sur iPhone). */
+/* Vidéo d'accueil : MP4 avant WebM pour tous les appareils (Safari sur Mac et iPhone lit le MP4
+   de façon fiable), avec la version verticale nette pour les téléphones et tablettes tenus droits. */
 add_filter('the_content', function ($html) {
-	return preg_replace('#(<source src="[^"]*hero-720\.webm" type="video/webm" media="\(max-width: 900px\)">)(<source src="[^"]*hero-720\.mp4" type="video/mp4" media="\(max-width: 900px\)">)#', '$2$1', $html);
+	return preg_replace_callback('#(<video class="hero__video"[^>]*>)((?:\s*<source [^>]*>)+)#', function ($m) {
+		preg_match_all('#<source [^>]*>#', $m[2], $all);
+		$src = $all[0];
+		if (!preg_grep('#hero-portrait\.mp4#', $src)) {
+			array_unshift($src, '<source src="' . esc_url(get_template_directory_uri() . '/assets/video/hero-portrait.mp4') . '" type="video/mp4" media="(max-aspect-ratio: 4/5)">');
+		}
+		$mp4 = preg_grep('#type="video/mp4"#', $src);
+		$rest = array_diff($src, $mp4);
+		usort($mp4, function ($x, $y) { return (strpos($y, 'media=') !== false) - (strpos($x, 'media=') !== false); });
+		return $m[1] . implode('', $mp4) . implode('', $rest);
+	}, $html);
 }, 100);
-
-/* Vidéo d'accueil : version verticale nette pour les téléphones et tablettes tenus droits. */
-add_filter('the_content', function ($html) {
-	if (strpos($html, 'hero-portrait.mp4') !== false || strpos($html, 'class="hero__video"') === false) return $html;
-	$u = get_template_directory_uri() . '/assets/video/hero-portrait.mp4';
-	return preg_replace('#(<video class="hero__video"[^>]*>)#', '$1<source src="' . esc_url($u) . '" type="video/mp4" media="(max-aspect-ratio: 4/5)">', $html, 1);
-}, 101);
 
 /* WP Rocket : le thème gère déjà le chargement différé des images (loading="lazy") ;
    on désactive le remplacement des images et le « lazy render » qui modifient l'affichage. */

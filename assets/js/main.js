@@ -146,6 +146,24 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
     revealEls.forEach(function (el) { revObs.observe(el); });
+    /* Filet de sécurité : tout bloc présent à l'écran (saut direct vers un numéro, lien d'ancre,
+       défilement très rapide) s'affiche, même si l'observateur n'a pas réagi. */
+    var pending = Array.prototype.slice.call(revealEls), revTick = 0;
+    function revealInView() {
+      revTick = 0;
+      var h = window.innerHeight;
+      pending = pending.filter(function (el) {
+        if (el.classList.contains('is-visible')) return false;
+        var r = el.getBoundingClientRect();
+        if (r.top < h && r.bottom > 0) { el.classList.add('is-visible'); revObs.unobserve(el); return false; }
+        return true;
+      });
+      if (!pending.length) { window.removeEventListener('scroll', onRevScroll); window.removeEventListener('hashchange', onRevScroll); }
+    }
+    function onRevScroll() { if (!revTick) revTick = setTimeout(revealInView, 150); }
+    window.addEventListener('scroll', onRevScroll, { passive: true });
+    window.addEventListener('hashchange', onRevScroll);
+    window.addEventListener('load', onRevScroll);
   } else {
     revealEls.forEach(function (el) { el.classList.add('is-visible'); });
   }
@@ -446,7 +464,21 @@
       }
     }
     if (toggle) toggle.addEventListener('click', function () { setPaused(!heroVideo.paused); });
-    if (reduceMotion) { heroVideo.removeAttribute('autoplay'); setPaused(true); }
+    /* Lecture garantie : Safari (Mac, iPhone, iPad) peut refuser la lecture automatique ;
+       on relance la vidéo dès qu'elle est prête, quand elle redevient visible, et au premier geste. */
+    heroVideo.muted = true;
+    heroVideo.defaultMuted = true;
+    heroVideo.setAttribute('playsinline', '');
+    heroVideo.setAttribute('webkit-playsinline', '');
+    function tryPlay() { if (heroVideo.paused) setPaused(false); }
+    ['loadedmetadata', 'canplay'].forEach(function (ev) { heroVideo.addEventListener(ev, tryPlay); });
+    tryPlay();
+    function onGesture() { tryPlay(); if (!heroVideo.paused) ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, onGesture); }); }
+    ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(function (ev) { window.addEventListener(ev, onGesture, { passive: true }); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { if (entries[0].isIntersecting) tryPlay(); }).observe(heroVideo);
+    }
+    doc.addEventListener('visibilitychange', function () { if (!doc.hidden) tryPlay(); });
   }
 
   /* ---------- Contact : e-mail pré-rempli selon le projet, copie de l'adresse ---------- */
